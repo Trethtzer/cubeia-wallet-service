@@ -1,7 +1,7 @@
 package com.silesbonilla.walletservice.model;
 
 public record WalletAccount(
-    String accountId,
+    String id,
     String userId,
     String currency,
     double balance

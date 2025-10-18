@@ -14,6 +14,8 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import static com.silesbonilla.walletservice.controller.WalletControllerTest.Data.*;
+
 @WebMvcTest(WalletController.class)
 class WalletControllerTest {
 
@@ -24,19 +26,14 @@ class WalletControllerTest {
     private WalletService walletService;
 
     private WalletAccount testAccount;
-    private String testAccountId;
-    private String testUserId;
 
     @BeforeEach
     void setUp() {
-        testAccountId = "account1";
-        testUserId = "user1";
-        
         testAccount = new WalletAccount(
             testAccountId,
             testUserId,
-            "USD",
-            1000.00
+            testCurrency,
+            testBalance
         );
     }
 
@@ -50,11 +47,18 @@ class WalletControllerTest {
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.accountId").value(testAccountId))
+                .andExpect(jsonPath("$.id").value(testAccountId))
                 .andExpect(jsonPath("$.userId").value(testUserId))
-                .andExpect(jsonPath("$.currency").value("USD"))
-                .andExpect(jsonPath("$.balance").value(1000.00));
+                .andExpect(jsonPath("$.currency").value(testCurrency))
+                .andExpect(jsonPath("$.balance").value(testBalance));
 
         verify(walletService).getBalance(testAccountId);
+    }
+
+    interface Data {
+        final String testAccountId = "account1";
+        final String testUserId = "user1";
+        final String testCurrency = "USD";
+        final double testBalance = 1000.00;
     }
 }

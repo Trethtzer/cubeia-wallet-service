@@ -85,6 +85,7 @@ http://localhost:8080/wallet
 - Use `@Transactional` annotations for database operations
 - Implement proper validation for transfer amounts
 - Handle edge cases like insufficient funds gracefully
+- Add simple bets
 
 ## Development Guidelines
 

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="003-insert-sample-data" author="wallet-service" context="local">
+        <insert tableName="wallet_account">
+            <column name="id" value="account1"/>
+            <column name="user_id" value="user1"/>
+            <column name="currency" value="USD"/>
+            <column name="balance" value="1000.00"/>
+        </insert>
+
+        <insert tableName="wallet_account">
+            <column name="id" value="account2"/>
+            <column name="user_id" value="user2"/>
+            <column name="currency" value="USD"/>
+            <column name="balance" value="500.00"/>
+        </insert>
+
+        <insert tableName="wallet_account">
+            <column name="id" value="account3"/>
+            <column name="user_id" value="user1"/>
+            <column name="currency" value="EUR"/>
+            <column name="balance" value="750.00"/>
+        </insert>
+
+        <insert tableName="transaction">
+            <column name="transaction_id" value="txn001"/>
+            <column name="wallet_account_id" value="account1"/>
+            <column name="amount" value="100.00"/>
+            <column name="description" value="Initial deposit"/>
+            <column name="timestamp" valueDate="2024-01-01T10:00:00"/>
+            <column name="transaction_type" value="DEPOSIT"/>
+        </insert>
+
+        <insert tableName="transaction">
+            <column name="transaction_id" value="txn002"/>
+            <column name="wallet_account_id" value="account1"/>
+            <column name="amount" value="-50.00"/>
+            <column name="description" value="Payment for services"/>
+            <column name="timestamp" valueDate="2024-01-02T14:30:00"/>
+            <column name="transaction_type" value="WITHDRAWAL"/>
+        </insert>
+
+        <insert tableName="transaction">
+            <column name="transaction_id" value="txn003"/>
+            <column name="wallet_account_id" value="account2"/>
+            <column name="amount" value="200.00"/>
+            <column name="description" value="Transfer from account1"/>
+            <column name="timestamp" valueDate="2024-01-03T09:15:00"/>
+            <column name="transaction_type" value="TRANSFER"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="transaction"/>
+            <delete tableName="wallet_account"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

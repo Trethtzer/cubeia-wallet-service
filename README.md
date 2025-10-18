@@ -43,6 +43,7 @@ The service must implement the following REST API endpoints:
 
 - Java 17 or higher
 - Maven 3.6+
+- Docker
 
 ### Building the Project
 
@@ -60,12 +61,28 @@ mvn clean package
 
 ### Running the Application
 
-```bash
-# Run with Maven
-mvn spring-boot:run
+#### 1. Start PostgreSQL with Docker Compose
 
-# Or run the JAR file
-java -jar target/wallet-service-*.jar
+```bash
+# Start PostgreSQL and pgAdmin
+docker-compose up -d
+
+# Check if containers are running
+docker-compose ps
+
+# View logs
+docker-compose logs -f postgres
+```
+
+#### 2. Run the Application
+
+```bash
+# Run with local profile (connects to local PostgreSQL)
+mvn spring-boot:run -Dspring-boot.run.profiles=local
+
+# Or set environment variable
+export SPRING_PROFILES_ACTIVE=local
+mvn spring-boot:run
 ```
 
 The application will start on `http://localhost:8080` by default.
@@ -76,6 +93,8 @@ The application will start on `http://localhost:8080` by default.
 ```
 http://localhost:8080/wallet
 ```
+
+TODO API and instructions
 
 ## Implementation Notes
 
@@ -101,3 +120,4 @@ http://localhost:8080/wallet
 - Rate limiting
 - Metrics and monitoring
 - Docker containerization
+- Integration testing (database)

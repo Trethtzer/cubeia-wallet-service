@@ -4,16 +4,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.silesbonilla.walletservice.model.WalletAccount;
-import com.silesbonilla.walletservice.repository.WalletRepository;
+import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.repository.WalletAccountRepository;
 
 @Service
 public class WalletService {
 
-    private final WalletRepository walletRepository;
+    private final WalletAccountRepository walletAccountRepository;
 
-    public WalletService(WalletRepository walletRepository) {
-        this.walletRepository = walletRepository;
+    public WalletService(WalletAccountRepository walletAccountRepository) {
+        this.walletAccountRepository = walletAccountRepository;
     }
 
     public WalletAccount getBalance(String id ) {
@@ -22,7 +22,7 @@ public class WalletService {
                 HttpStatus.NOT_FOUND, "Wallet account id is required");
         }
 
-        return walletRepository.findById(id)
+        return walletAccountRepository.findProjectedById(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Wallet account with id %s not found".formatted(id)));
     }

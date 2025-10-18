@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.silesbonilla.walletservice.model.WalletAccount;
+import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 
 @RestController

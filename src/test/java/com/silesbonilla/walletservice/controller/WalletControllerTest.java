@@ -1,6 +1,6 @@
 package com.silesbonilla.walletservice.controller;
 
-import com.silesbonilla.walletservice.model.WalletAccount;
+import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,6 +18,8 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.stream.Stream;
 
 import static com.silesbonilla.walletservice.controller.WalletControllerTest.Data.*;
@@ -39,7 +41,9 @@ class WalletControllerTest {
             testWalletAccountId,
             testUserId,
             testCurrency,
-            testBalance
+            testBalance,
+            LocalDateTime.now(),
+            LocalDateTime.now()
         );
     }
 
@@ -84,6 +88,6 @@ class WalletControllerTest {
         final String testWalletAccountId = "account1";
         final String testUserId = "user1";
         final String testCurrency = "USD";
-        final double testBalance = 1000.00;
+        final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
     }
 }

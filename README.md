@@ -94,7 +94,11 @@ The application will start on `http://localhost:8080` by default.
 http://localhost:8080/wallet
 ```
 
-TODO API and instructions
+### Endpoints
+- GET /accounts/{accountId}/balance
+
+### Curls
+- curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" -H "Accept: application/json"
 
 ## Implementation Notes
 
@@ -105,6 +109,7 @@ TODO API and instructions
 - Implement proper validation for transfer amounts
 - Handle edge cases like insufficient funds gracefully
 - Add simple bets
+- Use uuid
 
 ## Development Guidelines
 

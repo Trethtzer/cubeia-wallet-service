@@ -1,7 +1,7 @@
 package com.silesbonilla.walletservice.service;
 
-import com.silesbonilla.walletservice.model.WalletAccount;
-import com.silesbonilla.walletservice.repository.WalletRepository;
+import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.repository.WalletAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +18,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
@@ -27,24 +29,26 @@ class WalletServiceTest {
     private WalletService walletService;
 
     @Mock
-    private WalletRepository walletRepository;
+    private WalletAccountRepository walletAccountRepository;
 
-    private WalletAccount testAccount;
+    private WalletAccount testWalletAccount;
 
     @BeforeEach
     void setUp() {
-        testAccount = new WalletAccount(
+        testWalletAccount = new WalletAccount(
             testAccountId,
             testUserId,
             testCurrency,
-            testBalance
+            testBalance,
+            LocalDateTime.now(),
+            LocalDateTime.now()
         );
     }
 
     @Test
     void getBalance_ShouldReturnAccount_WhenAccountExists() {
         // Given
-        when(walletRepository.findById(testAccountId)).thenReturn(Optional.of(testAccount));
+        when(walletAccountRepository.findProjectedById(testAccountId)).thenReturn(Optional.of(testWalletAccount));
 
         // When
         WalletAccount account = walletService.getBalance(testAccountId);
@@ -56,14 +60,14 @@ class WalletServiceTest {
         assertEquals(testCurrency, account.currency());
         assertEquals(testBalance, account.balance());
         
-        verify(walletRepository).findById(testAccountId);
+        verify(walletAccountRepository).findProjectedById(testAccountId);
     }
 
     @Test
     void getBalance_ShouldThrowResponseStatusException_WhenAccountDoesNotExist() {
         // Given
         String nonExistentAccountId = "nonexistent";
-        when(walletRepository.findById(nonExistentAccountId)).thenReturn(Optional.empty());
+        when(walletAccountRepository.findProjectedById(nonExistentAccountId)).thenReturn(Optional.empty());
 
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
@@ -73,7 +77,7 @@ class WalletServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Wallet account with id %s not found".formatted(nonExistentAccountId), exception.getReason());
         
-        verify(walletRepository).findById(nonExistentAccountId);
+        verify(walletAccountRepository).findProjectedById(nonExistentAccountId);
     }
 
     @Test
@@ -87,7 +91,7 @@ class WalletServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Wallet account id is required", exception.getReason());
         
-        verifyNoInteractions(walletRepository);
+        verifyNoInteractions(walletAccountRepository);
     }
 
     @Test
@@ -101,13 +105,13 @@ class WalletServiceTest {
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Wallet account id is required", exception.getReason());
         
-        verifyNoInteractions(walletRepository);
+        verifyNoInteractions(walletAccountRepository);
     }
 
     interface Data {
         final String testAccountId = "account1";
         final String testUserId = "user1";
         final String testCurrency = "USD";
-        final double testBalance = 1000.00;
+        final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
     }
 }

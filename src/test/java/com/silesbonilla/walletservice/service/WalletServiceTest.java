@@ -1,5 +1,6 @@
 package com.silesbonilla.walletservice.service;
 
+import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.repository.WalletAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -111,7 +112,7 @@ class WalletServiceTest {
     interface Data {
         final String testAccountId = "account1";
         final String testUserId = "user1";
-        final String testCurrency = "USD";
+        final CurrencyType testCurrency = CurrencyType.USD;
         final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
     }
 }

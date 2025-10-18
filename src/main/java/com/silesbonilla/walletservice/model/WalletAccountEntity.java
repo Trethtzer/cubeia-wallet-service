@@ -15,8 +15,9 @@ public class WalletAccountEntity {
     @Column(name = "user_id", length = 50, nullable = false)
     private String userId;
     
+    @Enumerated(EnumType.STRING)
     @Column(name = "currency", length = 3, nullable = false)
-    private String currency;
+    private CurrencyType currency;
     
     @Column(name = "balance", precision = 15, scale = 2, nullable = false)
     private BigDecimal balance;
@@ -34,7 +35,7 @@ public class WalletAccountEntity {
     }
     
     // Constructor for creating new accounts
-    public WalletAccountEntity(String id, String userId, String currency, BigDecimal balance) {
+    public WalletAccountEntity(String id, String userId, CurrencyType currency, BigDecimal balance) {
         this();
         this.id = id;
         this.userId = userId;
@@ -59,11 +60,11 @@ public class WalletAccountEntity {
         this.userId = userId;
     }
     
-    public String getCurrency() {
+    public CurrencyType getCurrency() {
         return currency;
     }
     
-    public void setCurrency(String currency) {
+    public void setCurrency(CurrencyType currency) {
         this.currency = currency;
     }
     
@@ -97,5 +98,5 @@ public class WalletAccountEntity {
         this.updatedAt = LocalDateTime.now();
     }
 
-    public record WalletAccount(String id, String userId, String currency, BigDecimal balance, LocalDateTime createdAt, LocalDateTime updatedAt) {}
+    public record WalletAccount(String id, String userId, CurrencyType currency, BigDecimal balance, LocalDateTime createdAt, LocalDateTime updatedAt) {}
 }

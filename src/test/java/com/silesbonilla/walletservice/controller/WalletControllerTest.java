@@ -1,5 +1,6 @@
 package com.silesbonilla.walletservice.controller;
 
+import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,6 +78,93 @@ class WalletControllerTest {
                 .andExpect(status().isNotFound());
     }
 
+    @Test
+    void createAccount_ShouldReturnCreatedAccount_WhenRequestIsValid() throws Exception {
+        // Given
+        String requestBody = """
+            {
+                "userId": "user123",
+                "currency": "USD",
+                "initialBalance": 1000.00
+            }
+            """;
+
+        when(walletService.createAccount(any(WalletAccount.class)))
+                .thenReturn(testWalletAccount);
+
+        // When & Then
+        mockMvc.perform(post("/wallet/accounts/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value("account1"))
+                .andExpect(jsonPath("$.userId").value("user1"))
+                .andExpect(jsonPath("$.currency").value("USD"))
+                .andExpect(jsonPath("$.balance").value(1000.00));
+    }
+
+    @Test
+    void createAccount_ShouldReturnBadRequest_WhenUserIdIsMissing() throws Exception {
+        // Given
+        String requestBody = """
+            {
+                "currency": "USD",
+                "initialBalance": 1000.00
+            }
+            """;
+
+        when(walletService.createAccount(any(WalletAccount.class)))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "User ID is required"));
+
+        // When & Then
+        mockMvc.perform(post("/wallet/accounts/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createAccount_ShouldReturnBadRequest_WhenCurrencyIsMissing() throws Exception {
+        // Given
+        String requestBody = """
+            {
+                "userId": "user123",
+                "initialBalance": 1000.00
+            }
+            """;
+
+        when(walletService.createAccount(any(WalletAccount.class)))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Currency is required"));
+
+        // When & Then
+        mockMvc.perform(post("/wallet/accounts/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createAccount_ShouldReturnBadRequest_WhenInitialBalanceIsNegative() throws Exception {
+        // Given
+        String requestBody = """
+            {
+                "userId": "user123",
+                "currency": "USD",
+                "initialBalance": -100.00
+            }
+            """;
+
+        when(walletService.createAccount(any(WalletAccount.class)))
+                .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Initial balance cannot be negative"));
+
+        // When & Then
+        mockMvc.perform(post("/wallet/accounts/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
     static Stream<String> nonExistentWalletAccountIds() {
         return Stream.of("nonexistent", null, "");
     }
@@ -84,7 +172,7 @@ class WalletControllerTest {
     interface Data {
         final String testWalletAccountId = "account1";
         final String testUserId = "user1";
-        final String testCurrency = "USD";
+        final CurrencyType testCurrency = CurrencyType.USD;
         final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
     }
 }

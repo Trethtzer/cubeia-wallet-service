@@ -5,7 +5,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
+import java.util.List;
 
+import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 
@@ -30,5 +32,11 @@ public class WalletController {
     public ResponseEntity<WalletAccount> createAccount(@RequestBody WalletAccount walletAccount) {
         WalletAccount createdAccount = walletService.createAccount(walletAccount);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAccount);
+    }
+
+    @GetMapping("/accounts/{accountId}/transactions")
+    @ResponseStatus(HttpStatus.OK)
+    public List<Transaction> getTransactions(@PathVariable String accountId) {
+        return walletService.getTransactions(accountId);
     }
 }

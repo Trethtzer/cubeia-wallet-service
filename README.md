@@ -94,11 +94,23 @@ The application will start on `http://localhost:8080` by default.
 http://localhost:8080/wallet
 ```
 
-### Endpoints
+### Endpoints TODO Add descriptions of endpoints
 - GET /accounts/{accountId}/balance
+- POST /accounts/create
+- GET /accounts/{accountId}/transactions
 
-### Curls
+### Example curls
 - curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" -H "Accept: application/json"
+- curl -X POST "http://localhost:8080/wallet/accounts/create" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "id": "acc-123",
+    "userId": "user-001",
+    "currency": "USD",
+    "balance": 1000.00
+  }'
+  - curl -X GET "http://localhost:8080/wallet/accounts/account1/transactions" -H "Accept: application/json"
 
 ## Implementation Notes
 
@@ -108,7 +120,6 @@ http://localhost:8080/wallet
 - Use `@Transactional` annotations for database operations
 - Implement proper validation for transfer amounts
 - Handle edge cases like insufficient funds gracefully
-- Add simple bets
 - Use uuid
 
 ## Development Guidelines
@@ -126,3 +137,4 @@ http://localhost:8080/wallet
 - Metrics and monitoring
 - Docker containerization
 - Integration testing (database)
+- Add simple bets

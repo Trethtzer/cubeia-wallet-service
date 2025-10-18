@@ -89,7 +89,7 @@ class WalletServiceTest {
             walletService.getWalletAccount(null);
         });
 
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         assertEquals("Wallet account id is required", exception.getReason());
         
         verifyNoInteractions(walletAccountRepository);
@@ -103,7 +103,7 @@ class WalletServiceTest {
             walletService.getWalletAccount("");
         });
 
-        assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         assertEquals("Wallet account id is required", exception.getReason());
         
         verifyNoInteractions(walletAccountRepository);

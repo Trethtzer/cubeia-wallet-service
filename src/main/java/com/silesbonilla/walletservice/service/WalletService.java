@@ -5,25 +5,30 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
+import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.WalletAccountEntity;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.repository.TransactionRepository;
 import com.silesbonilla.walletservice.repository.WalletAccountRepository;
 
 @Service
 public class WalletService {
 
     private final WalletAccountRepository walletAccountRepository;
-
-    public WalletService(WalletAccountRepository walletAccountRepository) {
+    private final TransactionRepository transactionRepository;
+    
+    public WalletService(WalletAccountRepository walletAccountRepository, TransactionRepository transactionRepository) {
         this.walletAccountRepository = walletAccountRepository;
+        this.transactionRepository = transactionRepository;
     }
 
     public WalletAccount getWalletAccount(String id) {
         if (id == null || id.isEmpty()) {
             throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Wallet account id is required");
+                HttpStatus.BAD_REQUEST, "Wallet account id is required");
         }
 
         return walletAccountRepository.findProjectedById(id)
@@ -67,5 +72,13 @@ public class WalletService {
             savedEntity.getCreatedAt(),
             savedEntity.getUpdatedAt()
         );
+    }
+
+    public List<Transaction> getTransactions(String walletAccountId) {
+        if (walletAccountId == null || walletAccountId.isEmpty()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Wallet account id is required");
+        }
+        return transactionRepository.findProjectedByWalletAccountId(walletAccountId);
     }
 }

@@ -19,11 +19,11 @@ public class WalletService {
     public WalletAccount getBalance(String id ) {
         if (id == null || id.isEmpty()) {
             throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Account id is required");
+                HttpStatus.NOT_FOUND, "Wallet account id is required");
         }
 
         return walletRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Account with id %s not found".formatted(id)));
+                HttpStatus.NOT_FOUND, "Wallet account with id %s not found".formatted(id)));
     }
 }

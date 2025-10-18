@@ -23,6 +23,7 @@ public class WalletController {
     @GetMapping("/accounts/{accountId}/balance")
     @ResponseStatus(HttpStatus.OK)
     public WalletAccount getBalance(@PathVariable String accountId) {
+        //TODO Acutally return just balance.
         return walletService.getBalance(accountId);
     }
 }

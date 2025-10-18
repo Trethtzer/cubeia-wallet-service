@@ -4,15 +4,21 @@ import com.silesbonilla.walletservice.model.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.server.ResponseStatusException;
 
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import java.util.stream.Stream;
 
 import static com.silesbonilla.walletservice.controller.WalletControllerTest.Data.*;
 
@@ -25,12 +31,12 @@ class WalletControllerTest {
     @MockitoBean
     private WalletService walletService;
 
-    private WalletAccount testAccount;
+    private WalletAccount testWalletAccount;
 
     @BeforeEach
     void setUp() {
-        testAccount = new WalletAccount(
-            testAccountId,
+        testWalletAccount = new WalletAccount(
+            testWalletAccountId,
             testUserId,
             testCurrency,
             testBalance
@@ -38,25 +44,44 @@ class WalletControllerTest {
     }
 
     @Test
-    void getBalance_ShouldReturnAccountBalance_WhenAccountExists() throws Exception {
+    void getBalance_ShouldReturnBalance_WhenWalletAccountExists() throws Exception {
         // Given
-        when(walletService.getBalance(testAccountId)).thenReturn(testAccount);
+        when(walletService.getBalance(testWalletAccountId)).thenReturn(testWalletAccount);
 
         // When & Then
-        mockMvc.perform(get("/wallet/accounts/{accountId}/balance", testAccountId)
+        mockMvc.perform(get("/wallet/accounts/{accountId}/balance", testWalletAccountId)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(testAccountId))
+                .andExpect(jsonPath("$.id").value(testWalletAccountId))
                 .andExpect(jsonPath("$.userId").value(testUserId))
                 .andExpect(jsonPath("$.currency").value(testCurrency))
                 .andExpect(jsonPath("$.balance").value(testBalance));
 
-        verify(walletService).getBalance(testAccountId);
+        verify(walletService).getBalance(testWalletAccountId);
+    }
+
+    @ParameterizedTest
+    @MethodSource("nonExistentWalletAccountIds")
+    void getBalance_ShouldReturn404_WhenWalletAccountDoesNotExists(String nonExistentWalletAccountId) throws Exception {
+        // Given
+        when(walletService.getBalance(nonExistentWalletAccountId))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, 
+                        "Wallet account with id %s not found".formatted(nonExistentWalletAccountId)));
+
+        // When & Then
+        mockMvc.perform(get("/wallet/accounts/{accountId}/balance", nonExistentWalletAccountId)
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isNotFound());
+    }
+
+    static Stream<String> nonExistentWalletAccountIds() {
+        return Stream.of("nonexistent", null, "");
     }
 
     interface Data {
-        final String testAccountId = "account1";
+        final String testWalletAccountId = "account1";
         final String testUserId = "user1";
         final String testCurrency = "USD";
         final double testBalance = 1000.00;

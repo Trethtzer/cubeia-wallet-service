@@ -71,7 +71,7 @@ class WalletServiceTest {
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-        assertEquals("Account %s not found".formatted(nonExistentAccountId), exception.getReason());
+        assertEquals("Wallet account with id %s not found".formatted(nonExistentAccountId), exception.getReason());
         
         verify(walletRepository).findById(nonExistentAccountId);
     }
@@ -85,7 +85,7 @@ class WalletServiceTest {
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-        assertEquals("Wallet id is required", exception.getReason());
+        assertEquals("Wallet account id is required", exception.getReason());
         
         verifyNoInteractions(walletRepository);
     }
@@ -99,7 +99,7 @@ class WalletServiceTest {
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
-        assertEquals("Wallet id is required", exception.getReason());
+        assertEquals("Wallet account id is required", exception.getReason());
         
         verifyNoInteractions(walletRepository);
     }

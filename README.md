@@ -1,26 +1,102 @@
-# Getting Started
+# Java Wallet Service - Cubeia Coding Challenge
 
-### Reference Documentation
-For further reference, please consider the following sections:
+## Overview
 
-* [Official Apache Maven documentation](https://maven.apache.org/guides/index.html)
-* [Spring Boot Maven Plugin Reference Guide](https://docs.spring.io/spring-boot/3.5.6/maven-plugin)
-* [Create an OCI image](https://docs.spring.io/spring-boot/3.5.6/maven-plugin/build-image.html)
-* [Spring Data JPA](https://docs.spring.io/spring-boot/3.5.6/reference/data/sql.html#data.sql.jpa-and-spring-data)
-* [Spring Web](https://docs.spring.io/spring-boot/3.5.6/reference/web/servlet.html)
+This project implements a basic bookkeeping (accounting) application that keeps track of funds, also known as a "wallet" in online gaming terminology. The service handles monetary transactions and maintains account balances, similar to a normal bank account.
 
-### Guides
-The following guides illustrate how to use some features concretely:
+## Challenge Details
 
-* [Accessing Data with JPA](https://spring.io/guides/gs/accessing-data-jpa/)
-* [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)
-* [Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content/)
-* [Building REST services with Spring](https://spring.io/guides/tutorials/rest/)
+- **Version**: v0.1.0
+- **Date**: 2025-10-18
+- **Estimated Time**: ~4 hours
+- **Focus**: Thread safety, correctness, and concurrency
 
-### Maven Parent overrides
+## Requirements
 
-Due to Maven's design, elements are inherited from the parent POM to the project POM.
-While most of the inheritance is fine, it also inherits unwanted elements like `<license>` and `<developers>` from the parent.
-To prevent this, the project POM contains empty overrides for these elements.
-If you manually switch to a different parent and actually want the inheritance, you need to remove those overrides.
+### Core API Methods
 
+The service must implement the following REST API endpoints:
+
+1. **Get Balance** - Return the balance for a specific account
+2. **Transfer** - Transfer funds to or from an account
+3. **List Transactions** - List transaction entries for an account
+4. **Create Account** (optional) - Create an account explicitly or implicitly through transactions
+
+### Technical Requirements
+
+- **Correctness**: It should never be possible to get an incorrect balance of an account
+- **Thread Safety**: Code must be thread-safe and work in clustered environments
+- **Readability**: Code should be readable and easy to follow
+- **Concurrency**: Thread safety and concurrency are important aspects
+
+### Technology Stack
+
+- **Java**: 17+
+- **Framework**: Spring Boot (preferred)
+- **Architecture**: REST API (HTTP server)
+- **Testing**: curl or Postman for API testing
+- **Restrictions**: Avoid using Project Lombok
+
+## Getting Started
+
+### Prerequisites
+
+- Java 17 or higher
+- Maven 3.6+
+
+### Building the Project
+
+```bash
+# Clone the repository
+git clone <repository-url>
+cd wallet-service
+
+# Build and test the project
+mvn clean install
+
+# Package the application
+mvn clean package
+```
+
+### Running the Application
+
+```bash
+# Run with Maven
+mvn spring-boot:run
+
+# Or run the JAR file
+java -jar target/wallet-service-*.jar
+```
+
+The application will start on `http://localhost:8080` by default.
+
+## API Documentation
+
+### Base URL
+```
+http://localhost:8080/wallet
+```
+
+## Implementation Notes
+
+- Postgres for storing data, liquibase for database creation
+- Consider database-level locking for account operations
+- Implement proper transaction management to ensure consistency
+- Use `@Transactional` annotations for database operations
+- Implement proper validation for transfer amounts
+- Handle edge cases like insufficient funds gracefully
+
+## Development Guidelines
+
+1. **Code Quality**: Follow Java coding standards and Spring Boot best practices
+2. **Error Handling**: Implement comprehensive error handling with meaningful error messages
+3. **Validation**: Validate all input parameters and business rules
+4. **Logging**: Add appropriate logging for debugging and monitoring
+5. **Documentation**: Include JavaDoc comments for public APIs
+
+## Future Enhancements
+
+- Authentication and authorization
+- Rate limiting
+- Metrics and monitoring
+- Docker containerization

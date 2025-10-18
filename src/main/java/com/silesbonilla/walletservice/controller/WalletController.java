@@ -4,10 +4,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
+
+import java.math.BigDecimal;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 
 @RestController
@@ -22,8 +24,7 @@ public class WalletController {
 
     @GetMapping("/accounts/{accountId}/balance")
     @ResponseStatus(HttpStatus.OK)
-    public WalletAccount getBalance(@PathVariable String accountId) {
-        //TODO Acutally return just balance.
-        return walletService.getBalance(accountId);
+    public BigDecimal getBalance(@PathVariable String accountId) {
+        return walletService.getWalletAccount(accountId).balance();
     }
 }

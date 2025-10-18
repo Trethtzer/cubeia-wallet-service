@@ -16,7 +16,7 @@ public class WalletService {
         this.walletAccountRepository = walletAccountRepository;
     }
 
-    public WalletAccount getBalance(String id ) {
+    public WalletAccount getWalletAccount(String id) {
         if (id == null || id.isEmpty()) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Wallet account id is required");

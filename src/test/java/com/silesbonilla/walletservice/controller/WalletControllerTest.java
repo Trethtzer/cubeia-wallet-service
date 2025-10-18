@@ -50,26 +50,23 @@ class WalletControllerTest {
     @Test
     void getBalance_ShouldReturnBalance_WhenWalletAccountExists() throws Exception {
         // Given
-        when(walletService.getBalance(testWalletAccountId)).thenReturn(testWalletAccount);
+        when(walletService.getWalletAccount(testWalletAccountId)).thenReturn(testWalletAccount);
 
         // When & Then
         mockMvc.perform(get("/wallet/accounts/{accountId}/balance", testWalletAccountId)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(testWalletAccountId))
-                .andExpect(jsonPath("$.userId").value(testUserId))
-                .andExpect(jsonPath("$.currency").value(testCurrency))
-                .andExpect(jsonPath("$.balance").value(testBalance));
+                .andExpect(content().string(testBalance.toString()));
 
-        verify(walletService).getBalance(testWalletAccountId);
+        verify(walletService).getWalletAccount(testWalletAccountId);
     }
 
     @ParameterizedTest
     @MethodSource("nonExistentWalletAccountIds")
     void getBalance_ShouldReturn404_WhenWalletAccountDoesNotExists(String nonExistentWalletAccountId) throws Exception {
         // Given
-        when(walletService.getBalance(nonExistentWalletAccountId))
+        when(walletService.getWalletAccount(nonExistentWalletAccountId))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.NOT_FOUND, 
                         "Wallet account with id %s not found".formatted(nonExistentWalletAccountId)));

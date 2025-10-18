@@ -51,14 +51,14 @@ class WalletServiceTest {
         when(walletAccountRepository.findProjectedById(testAccountId)).thenReturn(Optional.of(testWalletAccount));
 
         // When
-        WalletAccount account = walletService.getBalance(testAccountId);
+        WalletAccount walletAccount = walletService.getWalletAccount(testAccountId);
 
         // Then
-        assertNotNull(account);
-        assertEquals(testAccountId, account.id());
-        assertEquals(testUserId, account.userId());
-        assertEquals(testCurrency, account.currency());
-        assertEquals(testBalance, account.balance());
+        assertNotNull(walletAccount);
+        assertEquals(testAccountId, walletAccount.id());
+        assertEquals(testUserId, walletAccount.userId());
+        assertEquals(testCurrency, walletAccount.currency());
+        assertEquals(testBalance, walletAccount.balance());
         
         verify(walletAccountRepository).findProjectedById(testAccountId);
     }
@@ -71,7 +71,7 @@ class WalletServiceTest {
 
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            walletService.getBalance(nonExistentAccountId);
+            walletService.getWalletAccount(nonExistentAccountId);
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
@@ -85,7 +85,7 @@ class WalletServiceTest {
         
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            walletService.getBalance(null);
+            walletService.getWalletAccount(null);
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
@@ -99,7 +99,7 @@ class WalletServiceTest {
 
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            walletService.getBalance("");
+            walletService.getWalletAccount("");
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());

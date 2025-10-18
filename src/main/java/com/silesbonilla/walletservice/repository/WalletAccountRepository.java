@@ -14,6 +14,7 @@ import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 public interface WalletAccountRepository extends JpaRepository<WalletAccountEntity, String> {
     @Transactional(readOnly = true)
     Optional<WalletAccount> findProjectedById(String id);
+    
     @Transactional(readOnly = true)
     List<WalletAccount> findProjectedAllByUserId(String userId);
 }

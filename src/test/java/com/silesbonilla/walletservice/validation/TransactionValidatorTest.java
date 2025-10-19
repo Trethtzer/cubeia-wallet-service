@@ -1,6 +1,6 @@
 package com.silesbonilla.walletservice.validation;
 
-import com.silesbonilla.walletservice.model.Transaction;
+import com.silesbonilla.walletservice.model.TransactionRequest;
 import com.silesbonilla.walletservice.model.TransactionType;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
@@ -29,7 +29,7 @@ class TransactionValidatorTest {
     @Test
     void validateDeposit_ShouldPass_WhenValid() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             "account123",
             null,
@@ -39,7 +39,7 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertTrue(violations.isEmpty());
@@ -48,7 +48,7 @@ class TransactionValidatorTest {
     @Test
     void validateDeposit_ShouldFail_WhenAccountIdIsNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             null,
             null,
@@ -58,11 +58,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("Account ID is required for DEPOSIT transactions", violation.getMessage());
         assertEquals("accountId", violation.getPropertyPath().toString());
     }
@@ -70,7 +70,7 @@ class TransactionValidatorTest {
     @Test
     void validateDeposit_ShouldFail_WhenFromAccountIdIsNotNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             "account123",
             "fromAccount",
@@ -80,11 +80,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("From Account ID must be null for DEPOSIT transactions", violation.getMessage());
         assertEquals("fromAccountId", violation.getPropertyPath().toString());
     }
@@ -92,7 +92,7 @@ class TransactionValidatorTest {
     @Test
     void validateDeposit_ShouldFail_WhenToAccountIdIsNotNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             "account123",
             null,
@@ -102,11 +102,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("To Account ID must be null for DEPOSIT transactions", violation.getMessage());
         assertEquals("toAccountId", violation.getPropertyPath().toString());
     }
@@ -116,7 +116,7 @@ class TransactionValidatorTest {
     @Test
     void validateWithdrawal_ShouldPass_WhenValid() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.WITHDRAWAL,
             "account123",
             null,
@@ -126,7 +126,7 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertTrue(violations.isEmpty());
@@ -135,7 +135,7 @@ class TransactionValidatorTest {
     @Test
     void validateWithdrawal_ShouldFail_WhenAccountIdIsNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.WITHDRAWAL,
             null,
             null,
@@ -145,11 +145,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("Account ID is required for WITHDRAWAL transactions", violation.getMessage());
         assertEquals("accountId", violation.getPropertyPath().toString());
     }
@@ -159,7 +159,7 @@ class TransactionValidatorTest {
     @Test
     void validateTransfer_ShouldPass_WhenValid() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.TRANSFER,
             null,
             "fromAccount123",
@@ -169,7 +169,7 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertTrue(violations.isEmpty());
@@ -178,7 +178,7 @@ class TransactionValidatorTest {
     @Test
     void validateTransfer_ShouldFail_WhenFromAccountIdIsNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.TRANSFER,
             null,
             null,
@@ -188,11 +188,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("From Account ID is required for TRANSFER transactions", violation.getMessage());
         assertEquals("fromAccountId", violation.getPropertyPath().toString());
     }
@@ -200,7 +200,7 @@ class TransactionValidatorTest {
     @Test
     void validateTransfer_ShouldFail_WhenToAccountIdIsNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.TRANSFER,
             null,
             "fromAccount123",
@@ -210,11 +210,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("To Account ID is required for TRANSFER transactions", violation.getMessage());
         assertEquals("toAccountId", violation.getPropertyPath().toString());
     }
@@ -222,7 +222,7 @@ class TransactionValidatorTest {
     @Test
     void validateTransfer_ShouldFail_WhenFromAndToAccountIdsAreSame() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.TRANSFER,
             null,
             "account123",
@@ -232,11 +232,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("From Account ID and To Account ID must be different for TRANSFER transactions", violation.getMessage());
         assertEquals("toAccountId", violation.getPropertyPath().toString());
     }
@@ -244,7 +244,7 @@ class TransactionValidatorTest {
     @Test
     void validateTransfer_ShouldFail_WhenAccountIdIsNotNull() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.TRANSFER,
             "account123",
             "fromAccount123",
@@ -254,11 +254,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("Account ID must be null for TRANSFER transactions", violation.getMessage());
         assertEquals("accountId", violation.getPropertyPath().toString());
     }
@@ -268,7 +268,7 @@ class TransactionValidatorTest {
     @Test
     void validate_ShouldFail_WhenAmountIsNegative() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             "account123",
             null,
@@ -278,11 +278,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("Amount must be positive", violation.getMessage());
         assertEquals("amount", violation.getPropertyPath().toString());
     }
@@ -290,7 +290,7 @@ class TransactionValidatorTest {
     @Test
     void validate_ShouldFail_WhenAmountIsZero() {
         // Given
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             "account123",
             null,
@@ -300,11 +300,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("Amount must be positive", violation.getMessage());
         assertEquals("amount", violation.getPropertyPath().toString());
     }
@@ -313,7 +313,7 @@ class TransactionValidatorTest {
     void validate_ShouldFail_WhenDescriptionIsTooLong() {
         // Given
         String longDescription = "a".repeat(141); // 141 characters
-        Transaction transaction = new Transaction(
+        TransactionRequest transaction = new TransactionRequest(
             TransactionType.DEPOSIT,
             "account123",
             null,
@@ -323,11 +323,11 @@ class TransactionValidatorTest {
         );
 
         // When
-        Set<ConstraintViolation<Transaction>> violations = validator.validate(transaction);
+        Set<ConstraintViolation<TransactionRequest>> violations = validator.validate(transaction);
 
         // Then
         assertEquals(1, violations.size());
-        ConstraintViolation<Transaction> violation = violations.iterator().next();
+        ConstraintViolation<TransactionRequest> violation = violations.iterator().next();
         assertEquals("Description cannot exceed 140 characters", violation.getMessage());
         assertEquals("description", violation.getPropertyPath().toString());
     }

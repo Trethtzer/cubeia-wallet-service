@@ -8,6 +8,8 @@ import com.silesbonilla.walletservice.model.WalletAccountEntity;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.repository.TransactionRepository;
 import com.silesbonilla.walletservice.repository.WalletAccountRepository;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,6 +41,16 @@ class WalletServiceTest {
     @Mock
     private TransactionRepository transactionRepository;
 
+    private WalletAccount testWalletAccount;
+    private WalletAccountEntity testWalletAccountEntity;
+    private List<Transaction> testTransactions;
+
+    @BeforeEach
+    void setUp() {
+        testWalletAccount = newWalletAccount(testBalance);
+        testWalletAccountEntity = newWalletAccountEntity(testBalance);
+        testTransactions = newTestTransactions();
+    }
     @Test
     void getBalance_ShouldReturnAccount_WhenAccountExists() {
         // Given
@@ -464,39 +476,33 @@ class WalletServiceTest {
         final CurrencyType testCurrency = CurrencyType.USD;
         final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
         final Balance testAccountBalance = new Balance(testCurrency.toString(), testBalance);
-        final List<Transaction> testTransactions = Arrays.asList(
-            new Transaction(
-                "transaction1",
-                testAccountId,
-                BigDecimal.valueOf(100.00),
-                "Initial deposit",
-                LocalDateTime.now(),
-                TransactionType.DEPOSIT,
-                LocalDateTime.now()
-            ),
-            new Transaction(
-                "transaction2",
-                testAccountId,
-                BigDecimal.valueOf(50.00),
-                "Purchase",
-                LocalDateTime.now(),
-                TransactionType.WITHDRAWAL,
-                LocalDateTime.now()
-            )
-        );
-        final WalletAccount testWalletAccount = new WalletAccount(
-            testAccountId,
-            testUserId,
-            testCurrency,
-            testBalance,
-            LocalDateTime.now(),
-            LocalDateTime.now()
-        );
-        final WalletAccountEntity testWalletAccountEntity = new WalletAccountEntity(
-            testAccountId,
-            testUserId,
-            testCurrency,
-            testBalance
-        );
+        
+        static List<Transaction> newTestTransactions () {
+            return List.of(
+                new Transaction(
+                    "transaction1",
+                    testAccountId,
+                    BigDecimal.valueOf(100.00),
+                    "Initial deposit",
+                    LocalDateTime.now(),
+                    TransactionType.DEPOSIT,
+                    LocalDateTime.now()
+                ),
+                new Transaction(
+                    "transaction2",
+                    testAccountId,
+                    BigDecimal.valueOf(50.00),
+                    "Purchase",
+                    LocalDateTime.now(),
+                    TransactionType.WITHDRAWAL,
+                    LocalDateTime.now()
+            ));
+        };
+        static WalletAccountEntity newWalletAccountEntity(BigDecimal balance) {
+            return new WalletAccountEntity(testAccountId, testUserId, testCurrency, balance);
+        }
+        static WalletAccount newWalletAccount(BigDecimal balance) {
+            return new WalletAccount(testAccountId, testUserId, testCurrency, balance, LocalDateTime.now(), LocalDateTime.now());
+        }
     }
 }

@@ -1,6 +1,6 @@
 package com.silesbonilla.walletservice.validation;
 
-import com.silesbonilla.walletservice.model.Transaction;
+import com.silesbonilla.walletservice.model.TransactionRequest;
 import com.silesbonilla.walletservice.model.TransactionType;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -8,10 +8,10 @@ import jakarta.validation.ConstraintValidatorContext;
 /**
  * Validator implementation for Transaction business rules
  */
-public class TransactionValidator implements ConstraintValidator<ValidTransaction, Transaction> {
+public class TransactionValidator implements ConstraintValidator<ValidTransaction, TransactionRequest> {
 
     @Override
-    public boolean isValid(Transaction transaction, ConstraintValidatorContext context) {
+    public boolean isValid(TransactionRequest transaction, ConstraintValidatorContext context) {
         if (transaction == null || transaction.type() == null) {
             return true; // Let @NotNull handle null checks
         }
@@ -35,7 +35,7 @@ public class TransactionValidator implements ConstraintValidator<ValidTransactio
         }
     }
 
-    private boolean validateDeposit(Transaction transaction, ConstraintValidatorContext context) {
+    private boolean validateDeposit(TransactionRequest transaction, ConstraintValidatorContext context) {
         boolean isValid = true;
 
         // DEPOSIT: require accountId, fromAccountId and toAccountId must be null
@@ -63,7 +63,7 @@ public class TransactionValidator implements ConstraintValidator<ValidTransactio
         return isValid;
     }
 
-    private boolean validateWithdrawal(Transaction transaction, ConstraintValidatorContext context) {
+    private boolean validateWithdrawal(TransactionRequest transaction, ConstraintValidatorContext context) {
         boolean isValid = true;
 
         // WITHDRAWAL: require accountId, fromAccountId and toAccountId must be null
@@ -91,7 +91,7 @@ public class TransactionValidator implements ConstraintValidator<ValidTransactio
         return isValid;
     }
 
-    private boolean validateTransfer(Transaction transaction, ConstraintValidatorContext context) {
+    private boolean validateTransfer(TransactionRequest transaction, ConstraintValidatorContext context) {
         boolean isValid = true;
 
         // TRANSFER: require fromAccountId and toAccountId (must differ), accountId must be null
@@ -109,7 +109,6 @@ public class TransactionValidator implements ConstraintValidator<ValidTransactio
             isValid = false;
         }
 
-        // Check that fromAccountId and toAccountId are different
         if (transaction.fromAccountId() != null && transaction.toAccountId() != null &&
             transaction.fromAccountId().equals(transaction.toAccountId())) {
             context.buildConstraintViolationWithTemplate("From Account ID and To Account ID must be different for TRANSFER transactions")

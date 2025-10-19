@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 @ValidTransaction
-public record Transaction(
+public record TransactionRequest(
     @NotNull(message = "Transaction type is required")
     TransactionType type,
 

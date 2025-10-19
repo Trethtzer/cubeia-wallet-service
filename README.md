@@ -118,6 +118,15 @@ http://localhost:8080/wallet
   - curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/transactions" -H "Accept: application/json"
   - curl -X GET "http://localhost:8080/user/{userId}/balance" -H "Accept: application/json"
   - curl -X GET "http://localhost:8080/user/{userId}/transactions" -H "Accept: application/json"
+  - curl -X POST "http://localhost:8080/wallet/transactions/deposit" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "type": "DEPOSIT",
+    "accountId": "acc-123",
+    "amount": 150.00,
+    "description": "Initial deposit"
+  }'
 
 ## Implementation Notes
 

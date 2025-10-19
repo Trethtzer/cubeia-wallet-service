@@ -3,7 +3,6 @@ package com.silesbonilla.walletservice.controller;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import com.silesbonilla.walletservice.model.Balance;

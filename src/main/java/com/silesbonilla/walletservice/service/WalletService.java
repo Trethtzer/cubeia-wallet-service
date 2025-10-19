@@ -92,6 +92,11 @@ public class WalletService {
 
     @Transactional(readOnly = true)
     public List<Balance> getUserBalances(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "User ID is required");
+        }
+
         return walletAccountRepository.findProjectedAllByUserId(userId).stream()
             .map(walletAccount -> new Balance(walletAccount.currency().toString(), walletAccount.balance())) //TODO group by currency type and sum the balances
             .collect(Collectors.toList());
@@ -100,7 +105,8 @@ public class WalletService {
     @Transactional(readOnly = true)
     public List<Transaction> getUserTransactions(String userId) {
         if (userId == null || userId.isBlank()) {
-            throw new IllegalArgumentException("userId must not be null/blank");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "User ID is required");
         }
 
         List<String> walletAccountIds = walletAccountRepository

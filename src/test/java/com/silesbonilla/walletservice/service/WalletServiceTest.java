@@ -8,7 +8,6 @@ import com.silesbonilla.walletservice.model.WalletAccountEntity;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.repository.TransactionRepository;
 import com.silesbonilla.walletservice.repository.WalletAccountRepository;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -39,50 +38,6 @@ class WalletServiceTest {
     
     @Mock
     private TransactionRepository transactionRepository;
-
-    private WalletAccount testWalletAccount;
-    private WalletAccountEntity testWalletAccountEntity;
-    private List<Transaction> testTransactions;
-
-    @BeforeEach
-    void setUp() {
-        testWalletAccount = new WalletAccount(
-            testAccountId,
-            testUserId,
-            testCurrency,
-            testBalance,
-            LocalDateTime.now(),
-            LocalDateTime.now()
-        );
-        
-        testWalletAccountEntity = new WalletAccountEntity(
-            testAccountId,
-            testUserId,
-            testCurrency,
-            testBalance
-        );
-        
-        testTransactions = Arrays.asList(
-            new Transaction(
-                "transaction1",
-                testAccountId,
-                BigDecimal.valueOf(100.00),
-                "Initial deposit",
-                LocalDateTime.now(),
-                TransactionType.DEPOSIT,
-                LocalDateTime.now()
-            ),
-            new Transaction(
-                "transaction2",
-                testAccountId,
-                BigDecimal.valueOf(50.00),
-                "Purchase",
-                LocalDateTime.now(),
-                TransactionType.WITHDRAWAL,
-                LocalDateTime.now()
-            )
-        );
-    }
 
     @Test
     void getBalance_ShouldReturnAccount_WhenAccountExists() {
@@ -380,11 +335,168 @@ class WalletServiceTest {
         verifyNoInteractions(transactionRepository);
     }
 
+    @Test
+    void getUserBalances_ShouldReturnBalances_WhenUserExists() {
+        // Given
+        when(walletAccountRepository.findProjectedAllByUserId(testUserId))
+                .thenReturn(List.of(testWalletAccount));
+
+        // When
+        List<Balance> result = walletService.getUserBalances(testUserId);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(testCurrency.toString(), result.get(0).currency());
+        assertEquals(testBalance, result.get(0).balance());
+        
+        verify(walletAccountRepository).findProjectedAllByUserId(testUserId);
+    }
+
+    @Test
+    void getUserBalances_ShouldReturnEmptyList_WhenNoBalancesExist() {
+        // Given
+        when(walletAccountRepository.findProjectedAllByUserId(testUserId))
+                .thenReturn(Arrays.asList());
+
+        // When
+        List<Balance> result = walletService.getUserBalances(testUserId);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        
+        verify(walletAccountRepository).findProjectedAllByUserId(testUserId);
+    }
+
+    @Test
+    void getUserBalances_ShouldThrowException_WhenUserIdIsNull() {
+        // When & Then
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            walletService.getUserBalances(null);
+        });
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("User ID is required", exception.getReason());
+        
+        verifyNoInteractions(walletAccountRepository);
+    }
+
+    @Test
+    void getUserBalances_ShouldThrowException_WhenUserIdIsEmpty() {
+        // When & Then
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            walletService.getUserBalances("");
+        });
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("User ID is required", exception.getReason());
+        
+        verifyNoInteractions(walletAccountRepository);
+    }
+
+    @Test
+    void getUserTransactions_ShouldReturnTransactions_WhenUserExists() {
+        // Given
+        when(walletAccountRepository.findProjectedAllByUserId(testUserId))
+                .thenReturn(List.of(testWalletAccount));
+        when(transactionRepository.findProjectedByWalletAccountIdIn(List.of(testWalletAccount.id())))
+                .thenReturn(testTransactions);
+
+        // When
+        List<Transaction> result = walletService.getUserTransactions(testUserId);
+
+        // Then
+        assertNotNull(result);
+        assertEquals(2, result.size());
+        assertEquals("transaction1", result.get(0).transactionId());
+        assertEquals("transaction2", result.get(1).transactionId());
+        
+        verify(walletAccountRepository).findProjectedAllByUserId(testUserId);
+    }
+
+    @Test
+    void getUserTransactions_ShouldReturnEmptyList_WhenNoTransactionsExist() {
+        // Given
+        when(walletAccountRepository.findProjectedAllByUserId(testUserId))
+                .thenReturn(Arrays.asList());
+
+        // When
+        List<Transaction> result = walletService.getUserTransactions(testUserId);
+
+        // Then
+        assertNotNull(result);
+        assertTrue(result.isEmpty());
+        
+        verify(walletAccountRepository).findProjectedAllByUserId(testUserId);
+    }
+
+    @Test
+    void getUserTransactions_ShouldThrowException_WhenUserIdIsNull() {
+        // When & Then
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            walletService.getUserTransactions(null);
+        });
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("User ID is required", exception.getReason());
+        
+        verifyNoInteractions(walletAccountRepository);
+    }
+
+    @Test
+    void getUserTransactions_ShouldThrowException_WhenUserIdIsEmpty() {
+        // When & Then
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
+            walletService.getUserTransactions("");
+        });
+
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+        assertEquals("User ID is required", exception.getReason());
+        
+        verifyNoInteractions(walletAccountRepository);
+    }
+
+
     interface Data {
         final String testAccountId = "account1";
         final String testUserId = "user1";
         final CurrencyType testCurrency = CurrencyType.USD;
         final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
         final Balance testAccountBalance = new Balance(testCurrency.toString(), testBalance);
+        final List<Transaction> testTransactions = Arrays.asList(
+            new Transaction(
+                "transaction1",
+                testAccountId,
+                BigDecimal.valueOf(100.00),
+                "Initial deposit",
+                LocalDateTime.now(),
+                TransactionType.DEPOSIT,
+                LocalDateTime.now()
+            ),
+            new Transaction(
+                "transaction2",
+                testAccountId,
+                BigDecimal.valueOf(50.00),
+                "Purchase",
+                LocalDateTime.now(),
+                TransactionType.WITHDRAWAL,
+                LocalDateTime.now()
+            )
+        );
+        final WalletAccount testWalletAccount = new WalletAccount(
+            testAccountId,
+            testUserId,
+            testCurrency,
+            testBalance,
+            LocalDateTime.now(),
+            LocalDateTime.now()
+        );
+        final WalletAccountEntity testWalletAccountEntity = new WalletAccountEntity(
+            testAccountId,
+            testUserId,
+            testCurrency,
+            testBalance
+        );
     }
 }

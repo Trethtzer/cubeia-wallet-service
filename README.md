@@ -100,6 +100,9 @@ http://localhost:8080/wallet
 - GET /wallet/accounts/{accountId}/transactions
 - GET /user/{userId}/balance
 - GET /user/{userId}/transactions
+- POST /wallet/transactions/deposit
+- POST /wallet/transactions/withdrawal
+- POST /wallet/transactions/transfer
 
 ### Example curls
 - curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" -H "Accept: application/json"

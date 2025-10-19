@@ -102,7 +102,6 @@ http://localhost:8080/wallet
 - GET /user/{userId}/transactions
 - POST /wallet/transactions/deposit
 - POST /wallet/transactions/withdrawal
-- POST /wallet/transactions/transfer
 
 ### Example curls
 - curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" -H "Accept: application/json"
@@ -125,7 +124,16 @@ http://localhost:8080/wallet
     "type": "DEPOSIT",
     "accountId": "acc-123",
     "amount": 150.00,
-    "description": "Initial deposit"
+    "description": "Deposit"
+  }'
+- curl -X POST "http://localhost:8080/wallet/transactions/withdrawal" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "type": "WITHDRAWAL",
+    "accountId": "acc-123",
+    "amount": 150.00,
+    "description": "Withdrawal"
   }'
 
 ## Implementation Notes
@@ -154,3 +162,6 @@ http://localhost:8080/wallet
 - Docker containerization
 - Integration testing (database)
 - Add simple bets
+- Add transfer between accounts
+- Manage deposits/withdrawals on user accounts
+- Manage transfers between users

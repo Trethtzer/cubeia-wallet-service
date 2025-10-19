@@ -49,4 +49,11 @@ public class WalletController {
         Transaction createdTransaction = walletService.deposit(transactionRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTransaction);
     }
+
+    @PostMapping("/transactions/withdrawal")
+    @ResponseStatus(HttpStatus.OK)
+    public ResponseEntity<Transaction> withdrawal(@Valid @RequestBody TransactionRequest transactionRequest) {
+        Transaction createdTransaction = walletService.withdrawal(transactionRequest);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdTransaction);
+    }
 }

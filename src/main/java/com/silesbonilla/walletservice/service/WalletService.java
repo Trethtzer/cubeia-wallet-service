@@ -172,4 +172,47 @@ public class WalletService {
             savedTransaction.getCreatedAt()
         );
     }
+
+    @Transactional
+    @Retryable(value = {OptimisticLockingFailureException.class}, maxAttempts = 3)
+    public Transaction withdrawal(@NotNull @Valid TransactionRequest transactionRequest) {
+        String accountId = transactionRequest.accountId();
+        
+        WalletAccountEntity walletAccount = walletAccountRepository.findById(accountId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Wallet account with id %s not found".formatted(accountId)));
+        
+        BigDecimal newBalance = walletAccount.getBalance().subtract(transactionRequest.amount());
+        if (newBalance.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Insufficient balance");
+        }
+
+        walletAccount.setBalance(newBalance);
+        walletAccount.setUpdatedAt(LocalDateTime.now());
+        
+        walletAccountRepository.save(walletAccount);
+        
+        String transactionId = UUID.randomUUID().toString();
+        TransactionEntity transactionEntity = new TransactionEntity(
+            transactionId,
+            accountId,
+            transactionRequest.amount(),
+            transactionRequest.description(),
+            LocalDateTime.now(),
+            TransactionType.WITHDRAWAL
+        );
+        
+        TransactionEntity savedTransaction = transactionRepository.save(transactionEntity);
+
+        return new Transaction(
+            savedTransaction.getTransactionId(),
+            savedTransaction.getWalletAccountId(),
+            savedTransaction.getAmount(),
+            savedTransaction.getDescription(),
+            savedTransaction.getTimestamp(),
+            savedTransaction.getTransactionType(),
+            savedTransaction.getCreatedAt()
+        );
+    }
 }

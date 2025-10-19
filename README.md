@@ -95,9 +95,11 @@ http://localhost:8080/wallet
 ```
 
 ### Endpoints TODO Add descriptions of endpoints
-- GET /accounts/{accountId}/balance
-- POST /accounts/create
-- GET /accounts/{accountId}/transactions
+- GET /wallet/accounts/{accountId}/balance
+- POST /wallet/accounts/create
+- GET /wallet/accounts/{accountId}/transactions
+- GET /user/{userId}/balance
+- GET /user/{userId}/transactions
 
 ### Example curls
 - curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" -H "Accept: application/json"
@@ -111,6 +113,8 @@ http://localhost:8080/wallet
     "balance": 1000.00
   }'
   - curl -X GET "http://localhost:8080/wallet/accounts/account1/transactions" -H "Accept: application/json"
+  - curl -X GET "http://localhost:8080/user/user1/balance" -H "Accept: application/json"
+  - curl -X GET "http://localhost:8080/user/user1/transactions" -H "Accept: application/json"
 
 ## Implementation Notes
 

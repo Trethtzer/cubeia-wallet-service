@@ -1,13 +1,16 @@
 package com.silesbonilla.walletservice.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
+import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.WalletAccountEntity;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
@@ -25,17 +28,21 @@ public class WalletService {
         this.transactionRepository = transactionRepository;
     }
 
-    public WalletAccount getWalletAccount(String id) {
+    @Transactional(readOnly = true)
+    public Balance getWalletAccountBalance(String id) {
         if (id == null || id.isEmpty()) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, "Wallet account id is required");
         }
 
-        return walletAccountRepository.findProjectedById(id)
+        WalletAccount walletAccount = walletAccountRepository.findProjectedById(id)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Wallet account with id %s not found".formatted(id)));
+
+        return new Balance(walletAccount.currency().toString(), walletAccount.balance());
     }
 
+    @Transactional
     public WalletAccount createAccount(WalletAccount walletAccount) {
 
         if (walletAccount.userId() == null || walletAccount.userId().trim().isEmpty()) {
@@ -74,11 +81,39 @@ public class WalletService {
         );
     }
 
+    @Transactional(readOnly = true)
     public List<Transaction> getTransactions(String walletAccountId) {
         if (walletAccountId == null || walletAccountId.isEmpty()) {
             throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, "Wallet account id is required");
         }
         return transactionRepository.findProjectedByWalletAccountId(walletAccountId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Balance> getUserBalances(String userId) {
+        return walletAccountRepository.findProjectedAllByUserId(userId).stream()
+            .map(walletAccount -> new Balance(walletAccount.currency().toString(), walletAccount.balance())) //TODO group by currency type and sum the balances
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<Transaction> getUserTransactions(String userId) {
+        if (userId == null || userId.isBlank()) {
+            throw new IllegalArgumentException("userId must not be null/blank");
+        }
+
+        List<String> walletAccountIds = walletAccountRepository
+                .findProjectedAllByUserId(userId)
+                .stream()
+                .map(WalletAccount::id)
+                .distinct()
+                .toList();
+
+        if (walletAccountIds.isEmpty()) {
+            return List.of();
+        }
+
+        return transactionRepository.findProjectedByWalletAccountIdIn(walletAccountIds);
     }
 }

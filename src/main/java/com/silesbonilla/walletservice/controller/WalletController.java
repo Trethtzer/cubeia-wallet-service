@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
@@ -23,8 +24,8 @@ public class WalletController {
 
     @GetMapping("/accounts/{accountId}/balance")
     @ResponseStatus(HttpStatus.OK)
-    public BigDecimal getBalance(@PathVariable String accountId) {
-        return walletService.getWalletAccount(accountId).balance();
+    public Balance getBalance(@PathVariable String accountId) {
+        return walletService.getWalletAccountBalance(accountId);
     }
 
     @PostMapping("/accounts/create")

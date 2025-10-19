@@ -1,5 +1,6 @@
 package com.silesbonilla.walletservice.controller;
 
+import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
@@ -63,23 +64,24 @@ class WalletControllerTest {
     @Test
     void getBalance_ShouldReturnBalance_WhenWalletAccountExists() throws Exception {
         // Given
-        when(walletService.getWalletAccount(testWalletAccountId)).thenReturn(testWalletAccount);
-
+        when(walletService.getWalletAccountBalance(testWalletAccountId)).thenReturn(testAccountBalance);
+        
         // When & Then
         mockMvc.perform(get("/wallet/accounts/{accountId}/balance", testWalletAccountId)
                 .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(content().string(testBalance.toString()));
+                .andExpect(jsonPath("$.currency").value(testCurrency.toString()))
+                .andExpect(jsonPath("$.balance").value(testBalance));
 
-        verify(walletService).getWalletAccount(testWalletAccountId);
+        verify(walletService).getWalletAccountBalance(testWalletAccountId);
     }
 
     @Test
     void getBalance_ShouldReturn404_WhenWalletAccountDoesNotExist() throws Exception {
         // Given
         String nonExistentId = "nonexistent";
-        when(walletService.getWalletAccount(nonExistentId))
+        when(walletService.getWalletAccountBalance(nonExistentId))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.NOT_FOUND, 
                         "Wallet account with id %s not found".formatted(nonExistentId)));
@@ -217,5 +219,6 @@ class WalletControllerTest {
         final String testUserId = "user1";
         final CurrencyType testCurrency = CurrencyType.USD;
         final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
+        final Balance testAccountBalance = new Balance(testCurrency.toString(), testBalance);
     }
 }

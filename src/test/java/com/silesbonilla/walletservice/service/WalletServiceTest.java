@@ -1,5 +1,6 @@
 package com.silesbonilla.walletservice.service;
 
+import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
@@ -89,14 +90,12 @@ class WalletServiceTest {
         when(walletAccountRepository.findProjectedById(testAccountId)).thenReturn(Optional.of(testWalletAccount));
 
         // When
-        WalletAccount walletAccount = walletService.getWalletAccount(testAccountId);
+        Balance result = walletService.getWalletAccountBalance(testAccountId);
 
         // Then
-        assertNotNull(walletAccount);
-        assertEquals(testAccountId, walletAccount.id());
-        assertEquals(testUserId, walletAccount.userId());
-        assertEquals(testCurrency, walletAccount.currency());
-        assertEquals(testBalance, walletAccount.balance());
+        assertNotNull(result);
+        assertEquals(testCurrency.toString(), result.currency());
+        assertEquals(testBalance, result.balance());
         
         verify(walletAccountRepository).findProjectedById(testAccountId);
     }
@@ -109,7 +108,7 @@ class WalletServiceTest {
 
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            walletService.getWalletAccount(nonExistentAccountId);
+            walletService.getWalletAccountBalance(nonExistentAccountId);
         });
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
@@ -123,7 +122,7 @@ class WalletServiceTest {
         
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            walletService.getWalletAccount(null);
+            walletService.getWalletAccountBalance(null);
         });
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
@@ -137,7 +136,7 @@ class WalletServiceTest {
 
         // When & Then
         ResponseStatusException exception = assertThrows(ResponseStatusException.class, () -> {
-            walletService.getWalletAccount("");
+            walletService.getWalletAccountBalance("");
         });
 
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
@@ -386,5 +385,6 @@ class WalletServiceTest {
         final String testUserId = "user1";
         final CurrencyType testCurrency = CurrencyType.USD;
         final BigDecimal testBalance = BigDecimal.valueOf(1000.00);
+        final Balance testAccountBalance = new Balance(testCurrency.toString(), testBalance);
     }
 }

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project implements a basic bookkeeping (accounting) application that keeps track of funds, also known as a "wallet" in online gaming terminology. The service handles monetary transactions and maintains account balances, similar to a normal bank account.
+This project implements a basic bookkeeping (accounting) application that keeps track of funds, also known as a "wallet" in online gaming terminology. The service handles monetary transactions and maintains account balances, similar to a very basic bank account. Please read dev notes at the end of this document for better understanding of the project.
 
 ## Challenge Details
 
@@ -94,30 +94,57 @@ The application will start on `http://localhost:8080` by default.
 http://localhost:8080/wallet
 ```
 
-### Endpoints TODO Add descriptions of endpoints
-- GET /wallet/accounts/{accountId}/balance
-- POST /wallet/accounts/create
-- GET /wallet/accounts/{accountId}/transactions
-- GET /user/{userId}/balance
-- GET /user/{userId}/transactions
-- POST /wallet/transactions/deposit
-- POST /wallet/transactions/withdrawal
+### Endpoints
+
+- **GET /wallet/accounts/{accountId}/balance** - Retrieve the current balance for a specific wallet account
+- **POST /wallet/accounts/create** - Create a new wallet account for a user with specified currency and initial balance
+- **GET /wallet/accounts/{accountId}/transactions** - Get all transaction history for a specific wallet account
+- **GET /user/{userId}/balance** - Retrieve balances for all accounts belonging to a specific user
+- **GET /user/{userId}/transactions** - Get all transactions across all accounts for a specific user
+- **POST /wallet/transactions/deposit** - Add funds to a wallet account
+- **POST /wallet/transactions/withdrawal** - Remove funds from a wallet account
 
 ### Example curls
-- curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" -H "Accept: application/json"
-- curl -X POST "http://localhost:8080/wallet/accounts/create" \
+
+**Get Account Balance:**
+```bash
+curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/balance" \
+  -H "Accept: application/json"
+```
+
+**Create Account:**
+```bash
+curl -X POST "http://localhost:8080/wallet/accounts/create" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
-    "id": "acc-123",
     "userId": "user-001",
     "currency": "USD",
     "balance": 1000.00
   }'
-  - curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/transactions" -H "Accept: application/json"
-  - curl -X GET "http://localhost:8080/user/{userId}/balance" -H "Accept: application/json"
-  - curl -X GET "http://localhost:8080/user/{userId}/transactions" -H "Accept: application/json"
-  - curl -X POST "http://localhost:8080/wallet/transactions/deposit" \
+```
+
+**Get Account Transactions:**
+```bash
+curl -X GET "http://localhost:8080/wallet/accounts/{accountId}/transactions" \
+  -H "Accept: application/json"
+```
+
+**Get User Balances:**
+```bash
+curl -X GET "http://localhost:8080/user/{userId}/balance" \
+  -H "Accept: application/json"
+```
+
+**Get User Transactions:**
+```bash
+curl -X GET "http://localhost:8080/user/{userId}/transactions" \
+  -H "Accept: application/json"
+```
+
+**Deposit Funds:**
+```bash
+curl -X POST "http://localhost:8080/wallet/transactions/deposit" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
@@ -126,7 +153,11 @@ http://localhost:8080/wallet
     "amount": 150.00,
     "description": "Deposit"
   }'
-- curl -X POST "http://localhost:8080/wallet/transactions/withdrawal" \
+```
+
+**Withdraw Funds:**
+```bash
+curl -X POST "http://localhost:8080/wallet/transactions/withdrawal" \
   -H "Content-Type: application/json" \
   -H "Accept: application/json" \
   -d '{
@@ -135,6 +166,7 @@ http://localhost:8080/wallet
     "amount": 150.00,
     "description": "Withdrawal"
   }'
+```
 
 ## Implementation Notes
 
@@ -153,6 +185,24 @@ http://localhost:8080/wallet
 3. **Validation**: Validate all input parameters and business rules
 4. **Logging**: Add appropriate logging for debugging and monitoring
 5. **Documentation**: Include JavaDoc comments for public APIs
+
+## Dev Notes
+
+I want to write a summary here of decissions I made while working on this project and tools used. It took me around 8~10 hours in total to complete this work, though they were splitted on timeslots I had during the weekend and monday evening.
+
+First, I decided to store all data in a database (postgres), as I guess it is interesting for you to see how I interact with the database when receiving requests. 
+In order to easy test the app locally, I decided to go for a docker-compose that gets an instance of postgres running on the local machine.
+Then when running the app for the first time, liquibase is applied to the db in case it wasn't before, creating the tables and feeding them with initial data just for playing locally.
+
+I used a standard controller - service - repo architecture, trying to split tasks following business logic in different components. I had to make some assumptions like which data should be returned when completing a request, but I didn't put much effort on this, rather I tried to focus on correctness.
+
+For that, I thought of this service being scaled horizontally, so multiple requests could reach any of them and concurrenct access to the database could happen. I think I have accomplished at least a basic architecture to avoid corruption of data, locking rows when they are to be changed and ensuring complete transactions to be accomplished or rollbacked.
+
+I focused on unit testing mainly, though this could also be tested with e2e, system or integration tests. 
+
+Lastly, about AI use, I used Cursor as an IDE and ChatGPT at the same time. That doesn't mean I asked the AI to write all, but I am pretty sure if I were to do this without AI I would have needed 5~10 times more time. I mainly used Cursor (limited tokens) for refactoring or writting tests, as it has the context of the project and can do all this very quick and accurate, or even for reviewing this README (and found a couple of typos). I then would review and change code myself. Chatgpt was mainly for technical questions or asking for alternatives to dilemas I had during the implementation.
+
+I encourage you to have a look at the commit history to see how the project was growing and evolving.
 
 ## Future Enhancements
 

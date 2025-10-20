@@ -9,7 +9,7 @@ import java.util.List;
 import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
 import com.silesbonilla.walletservice.model.TransactionRequest;
-import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.model.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 
 import jakarta.validation.Valid;

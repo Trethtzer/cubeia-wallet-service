@@ -2,9 +2,9 @@ package com.silesbonilla.walletservice.controller;
 
 import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.CurrencyType;
-import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
+import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
-import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.model.WalletAccount;
 import com.silesbonilla.walletservice.service.WalletService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

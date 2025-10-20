@@ -112,10 +112,4 @@ public class TransactionEntity {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-    
-    public double getAmountAsDouble() {
-        return amount.doubleValue();
-    }
-
-    public record Transaction(String transactionId, String walletAccountId, BigDecimal amount, String description, LocalDateTime timestamp, TransactionType transactionType, LocalDateTime createdAt) {}
 }

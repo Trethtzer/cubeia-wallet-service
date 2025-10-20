@@ -2,10 +2,10 @@ package com.silesbonilla.walletservice.service;
 
 import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.CurrencyType;
-import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
+import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
 import com.silesbonilla.walletservice.model.WalletAccountEntity;
-import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.model.WalletAccount;
 import com.silesbonilla.walletservice.repository.TransactionRepository;
 import com.silesbonilla.walletservice.repository.WalletAccountRepository;
 

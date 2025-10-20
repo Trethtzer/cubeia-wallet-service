@@ -1,6 +1,7 @@
 package com.silesbonilla.walletservice.service;
 
 import com.silesbonilla.walletservice.model.CurrencyType;
+import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionRequest;
 import com.silesbonilla.walletservice.model.TransactionEntity;
 import com.silesbonilla.walletservice.model.TransactionType;
@@ -53,8 +54,6 @@ class WalletServiceDepositTest {
         testTransactionEntity = newTestTransactionEntity();
     }
 
-    // ========== BASIC DEPOSIT TESTS ==========
-
     @Test
     void deposit_ShouldReturnTransaction_WhenValidDeposit() {
         // Given
@@ -75,7 +74,7 @@ class WalletServiceDepositTest {
                 .thenReturn(testTransactionEntity);
 
         // When
-        TransactionEntity.Transaction result = walletService.deposit(depositTransaction);
+        Transaction result = walletService.deposit(depositTransaction);
 
         // Then
         assertNotNull(result);
@@ -191,15 +190,15 @@ class WalletServiceDepositTest {
         // When - Execute deposits concurrently
         ExecutorService executor = Executors.newFixedThreadPool(2);
         
-        CompletableFuture<TransactionEntity.Transaction> future1 = CompletableFuture.supplyAsync(() -> 
+        CompletableFuture<Transaction> future1 = CompletableFuture.supplyAsync(() -> 
             walletService.deposit(depositTransaction1), (Executor) executor);
         
-        CompletableFuture<TransactionEntity.Transaction> future2 = CompletableFuture.supplyAsync(() -> 
+        CompletableFuture<Transaction> future2 = CompletableFuture.supplyAsync(() -> 
             walletService.deposit(depositTransaction2), (Executor) executor);
         
         // Wait for both to complete
-        TransactionEntity.Transaction result1 = future1.get(5, TimeUnit.SECONDS);
-        TransactionEntity.Transaction result2 = future2.get(5, TimeUnit.SECONDS);
+        Transaction result1 = future1.get(5, TimeUnit.SECONDS);
+        Transaction result2 = future2.get(5, TimeUnit.SECONDS);
         
         executor.shutdown();
 

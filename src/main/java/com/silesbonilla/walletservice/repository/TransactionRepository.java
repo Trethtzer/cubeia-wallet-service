@@ -7,7 +7,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import com.silesbonilla.walletservice.model.TransactionEntity;
-import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
+import com.silesbonilla.walletservice.model.Transaction;
 
 @Repository
 public interface TransactionRepository extends JpaRepository<TransactionEntity, String> {

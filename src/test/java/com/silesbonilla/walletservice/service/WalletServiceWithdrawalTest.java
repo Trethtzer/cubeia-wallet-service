@@ -3,7 +3,7 @@ package com.silesbonilla.walletservice.service;
 import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.TransactionRequest;
 import com.silesbonilla.walletservice.model.TransactionEntity;
-import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
+import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
 import com.silesbonilla.walletservice.model.WalletAccountEntity;
 import com.silesbonilla.walletservice.repository.TransactionRepository;
@@ -53,8 +53,6 @@ class WalletServiceWithdrawalTest {
         testWalletAccountEntity = newWalletAccountEntity(testBalance);
         testTransactionEntity = newTestTransactionEntity();
     }
-
-    // ========== BASIC WITHDRAWAL TESTS ==========
 
     @Test
     void withdrawal_ShouldReturnTransaction_WhenValidWithdrawal() {

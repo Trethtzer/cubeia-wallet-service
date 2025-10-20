@@ -97,6 +97,4 @@ public class WalletAccountEntity {
     public void preUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
-    public record WalletAccount(String id, String userId, CurrencyType currency, BigDecimal balance, LocalDateTime createdAt, LocalDateTime updatedAt) {}
 }

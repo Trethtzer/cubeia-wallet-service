@@ -18,11 +18,11 @@ import java.util.stream.Collectors;
 
 import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.TransactionEntity;
-import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
+import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionRequest;
 import com.silesbonilla.walletservice.model.TransactionType;
 import com.silesbonilla.walletservice.model.WalletAccountEntity;
-import com.silesbonilla.walletservice.model.WalletAccountEntity.WalletAccount;
+import com.silesbonilla.walletservice.model.WalletAccount;
 import com.silesbonilla.walletservice.repository.TransactionRepository;
 import com.silesbonilla.walletservice.repository.WalletAccountRepository;
 
@@ -110,7 +110,7 @@ public class WalletService {
         }
 
         return walletAccountRepository.findProjectedAllByUserId(userId).stream()
-            .map(walletAccount -> new Balance(walletAccount.currency().toString(), walletAccount.balance())) //TODO group by currency type and sum the balances
+            .map(walletAccount -> new Balance(walletAccount.currency().toString(), walletAccount.balance()))
             .collect(Collectors.toList());
     }
 

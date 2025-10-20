@@ -7,10 +7,11 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 import com.silesbonilla.walletservice.model.Balance;
-import com.silesbonilla.walletservice.model.TransactionEntity.Transaction;
+import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionRequest;
 import com.silesbonilla.walletservice.model.WalletAccount;
-import com.silesbonilla.walletservice.service.WalletService;
+import com.silesbonilla.walletservice.service.WalletAccountService;
+import com.silesbonilla.walletservice.service.TransactionService;
 
 import jakarta.validation.Valid;
 
@@ -18,42 +19,44 @@ import jakarta.validation.Valid;
 @RequestMapping("/wallet")
 public class WalletController {
 
-    private final WalletService walletService;
+    private final WalletAccountService walletAccountService;
+    private final TransactionService transactionService;
 
-    public WalletController(WalletService walletService) {
-        this.walletService = walletService;
+    public WalletController(WalletAccountService walletAccountService, TransactionService transactionService) {
+        this.walletAccountService = walletAccountService;
+        this.transactionService = transactionService;
     }
 
     @GetMapping("/accounts/{accountId}/balance")
     @ResponseStatus(HttpStatus.OK)
     public Balance getBalance(@PathVariable String accountId) {
-        return walletService.getWalletAccountBalance(accountId);
+        return walletAccountService.getAccountBalance(accountId);
     }
 
     @PostMapping("/accounts/create")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<WalletAccount> createAccount(@RequestBody WalletAccount walletAccount) {
-        WalletAccount createdAccount = walletService.createAccount(walletAccount);
+        WalletAccount createdAccount = walletAccountService.createAccount(walletAccount);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdAccount);
     }
 
     @GetMapping("/accounts/{accountId}/transactions")
     @ResponseStatus(HttpStatus.OK)
     public List<Transaction> getTransactions(@PathVariable String accountId) {
-        return walletService.getTransactions(accountId);
+        return transactionService.getAccountTransactions(accountId);
     }
 
     @PostMapping("/transactions/deposit")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Transaction> deposit(@Valid @RequestBody TransactionRequest transactionRequest) {
-        Transaction createdTransaction = walletService.deposit(transactionRequest);
+        Transaction createdTransaction = transactionService.deposit(transactionRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTransaction);
     }
 
     @PostMapping("/transactions/withdrawal")
     @ResponseStatus(HttpStatus.OK)
     public ResponseEntity<Transaction> withdrawal(@Valid @RequestBody TransactionRequest transactionRequest) {
-        Transaction createdTransaction = walletService.withdrawal(transactionRequest);
+        Transaction createdTransaction = transactionService.withdrawal(transactionRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdTransaction);
     }
 }

@@ -5,7 +5,8 @@ import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
 import com.silesbonilla.walletservice.model.WalletAccount;
-import com.silesbonilla.walletservice.service.WalletService;
+import com.silesbonilla.walletservice.service.WalletAccountService;
+import com.silesbonilla.walletservice.service.TransactionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +35,10 @@ class WalletControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private WalletService walletService;
+    private WalletAccountService walletAccountService;
+
+    @MockitoBean
+    private TransactionService transactionService;
 
     private WalletAccount testWalletAccount;
     private List<Transaction> testTransactions;
@@ -64,7 +68,7 @@ class WalletControllerTest {
     @Test
     void getBalance_ShouldReturnBalance_WhenWalletAccountExists() throws Exception {
         // Given
-        when(walletService.getWalletAccountBalance(testWalletAccountId)).thenReturn(testAccountBalance);
+        when(walletAccountService.getAccountBalance(testWalletAccountId)).thenReturn(testAccountBalance);
         
         // When & Then
         mockMvc.perform(get("/wallet/accounts/{accountId}/balance", testWalletAccountId)
@@ -74,14 +78,14 @@ class WalletControllerTest {
                 .andExpect(jsonPath("$.currency").value(testCurrency.toString()))
                 .andExpect(jsonPath("$.balance").value(testBalance));
 
-        verify(walletService).getWalletAccountBalance(testWalletAccountId);
+        verify(walletAccountService).getAccountBalance(testWalletAccountId);
     }
 
     @Test
     void getBalance_ShouldReturn404_WhenWalletAccountDoesNotExist() throws Exception {
         // Given
         String nonExistentId = "nonexistent";
-        when(walletService.getWalletAccountBalance(nonExistentId))
+        when(walletAccountService.getAccountBalance(nonExistentId))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.NOT_FOUND, 
                         "Wallet account with id %s not found".formatted(nonExistentId)));
@@ -103,7 +107,7 @@ class WalletControllerTest {
             }
             """;
 
-        when(walletService.createAccount(any(WalletAccount.class)))
+        when(walletAccountService.createAccount(any(WalletAccount.class)))
                 .thenReturn(testWalletAccount);
 
         // When & Then
@@ -128,7 +132,7 @@ class WalletControllerTest {
             }
             """;
 
-        when(walletService.createAccount(any(WalletAccount.class)))
+        when(walletAccountService.createAccount(any(WalletAccount.class)))
                 .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "User ID is required"));
 
         // When & Then
@@ -148,7 +152,7 @@ class WalletControllerTest {
             }
             """;
 
-        when(walletService.createAccount(any(WalletAccount.class)))
+        when(walletAccountService.createAccount(any(WalletAccount.class)))
                 .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Currency is required"));
 
         // When & Then
@@ -169,7 +173,7 @@ class WalletControllerTest {
             }
             """;
 
-        when(walletService.createAccount(any(WalletAccount.class)))
+        when(walletAccountService.createAccount(any(WalletAccount.class)))
                 .thenThrow(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Initial balance cannot be negative"));
 
         // When & Then
@@ -182,7 +186,7 @@ class WalletControllerTest {
     @Test
     void getTransactions_ShouldReturnTransactions_WhenWalletAccountExists() throws Exception {
         // Given
-        when(walletService.getTransactions(testWalletAccountId)).thenReturn(testTransactions);
+        when(transactionService.getAccountTransactions(testWalletAccountId)).thenReturn(testTransactions);
 
         // When & Then
         mockMvc.perform(get("/wallet/accounts/{accountId}/transactions", testWalletAccountId)
@@ -196,14 +200,14 @@ class WalletControllerTest {
                 .andExpect(jsonPath("$[0].description").value("Initial deposit"))
                 .andExpect(jsonPath("$[0].transactionType").value("DEPOSIT"));
 
-        verify(walletService).getTransactions(testWalletAccountId);
+        verify(transactionService).getAccountTransactions(testWalletAccountId);
     }
 
     @Test
     void getTransactions_ShouldReturn404_WhenWalletAccountDoesNotExist() throws Exception {
         // Given
         String nonExistentId = "nonexistent";
-        when(walletService.getTransactions(nonExistentId))
+        when(transactionService.getAccountTransactions(nonExistentId))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.NOT_FOUND, 
                         "Wallet account with id %s not found".formatted(nonExistentId)));

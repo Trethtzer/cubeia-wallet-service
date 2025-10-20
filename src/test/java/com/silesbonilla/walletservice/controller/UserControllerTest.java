@@ -4,7 +4,7 @@ import com.silesbonilla.walletservice.model.Balance;
 import com.silesbonilla.walletservice.model.CurrencyType;
 import com.silesbonilla.walletservice.model.Transaction;
 import com.silesbonilla.walletservice.model.TransactionType;
-import com.silesbonilla.walletservice.service.WalletService;
+import com.silesbonilla.walletservice.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +33,7 @@ class UserControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private WalletService walletService;
+    private UserService userService;
 
     private List<Balance> testBalances;
     private List<Transaction> testTransactions;
@@ -57,7 +57,7 @@ class UserControllerTest {
     @Test
     void getBalance_ShouldReturnBalance_WhenWalletAccountExists() throws Exception {
         // Given
-        when(walletService.getUserBalances(testUserId)).thenReturn(testBalances);
+        when(userService.getUserBalances(testUserId)).thenReturn(testBalances);
         
         // When & Then
         mockMvc.perform(get("/user/{userId}/balance", testUserId)
@@ -68,14 +68,14 @@ class UserControllerTest {
                 .andExpect(jsonPath("$[0].currency").value(testCurrency.toString()))
                 .andExpect(jsonPath("$[0].balance").value(testBalance));
 
-        verify(walletService).getUserBalances(testUserId);
+        verify(userService).getUserBalances(testUserId);
     }
 
     @Test
     void getBalance_ShouldReturn404_WhenWalletAccountDoesNotExist() throws Exception {
         // Given
         String nonExistentId = "nonexistent";
-        when(walletService.getUserBalances(nonExistentId))
+        when(userService.getUserBalances(nonExistentId))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.NOT_FOUND, 
                         "Wallet account with id %s not found".formatted(nonExistentId)));
@@ -89,7 +89,7 @@ class UserControllerTest {
     @Test
     void getTransactions_ShouldReturnTransactions_WhenUserExists() throws Exception {
         // Given
-        when(walletService.getUserTransactions(testUserId)).thenReturn(testTransactions);
+        when(userService.getUserTransactions(testUserId)).thenReturn(testTransactions);
 
         // When & Then
         mockMvc.perform(get("/user/{userId}/transactions", testUserId)
@@ -103,14 +103,14 @@ class UserControllerTest {
                 .andExpect(jsonPath("$[0].description").value("Initial deposit"))
                 .andExpect(jsonPath("$[0].transactionType").value("DEPOSIT"));
 
-        verify(walletService).getUserTransactions(testUserId);
+        verify(userService).getUserTransactions(testUserId);
     }
 
     @Test
     void getTransactions_ShouldReturn404_WhenWalletAccountDoesNotExist() throws Exception {
         // Given
         String nonExistentId = "nonexistent";
-        when(walletService.getUserTransactions(nonExistentId))
+        when(userService.getUserTransactions(nonExistentId))
                 .thenThrow(new ResponseStatusException(
                         HttpStatus.NOT_FOUND, 
                         "Wallet account with id %s not found".formatted(nonExistentId)));
